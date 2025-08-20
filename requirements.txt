@@ -1,0 +1,7 @@
+numpy
+tensorflow
+matplotlib
+ipykernel
+ipywidgets
+ipython
+jupyter
