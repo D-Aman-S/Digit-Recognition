@@ -6,3 +6,4 @@ ipywidgets
 ipython
 jupyter
 scikit-learn
+pillow
