@@ -132,6 +132,76 @@ def plot_act_trio():
 
     plt.show()
 
+def preprocess_training_data(X, enhance_quality=True):
+    """
+    Preprocess training data consistently with inference preprocessing
+    X: training data array of shape (m, 400)
+    enhance_quality: if True, applies quality enhancement techniques
+    returns: preprocessed training data
+    """
+    X_processed = np.zeros_like(X, dtype=np.float32)
+    
+    for i in range(X.shape[0]):
+        # Reshape to 20x20 image
+        img = X[i].reshape(20, 20).T
+        
+        if enhance_quality:
+            # Apply the same enhancement as inference
+            from scipy.ndimage import gaussian_filter
+            img = gaussian_filter(img, sigma=0.3)
+            img = np.clip(img, 0, 1)
+        
+        # Normalize to [0, 1] range
+        img = (img - img.min()) / (img.max() - img.min() + 1e-8)
+        
+        # Reshape back to 400-dimensional vector
+        X_processed[i] = img.T.flatten()
+    
+    return X_processed
+
+def augment_training_data(X, y, augmentation_factor=2):
+    """
+    Augment training data with slight variations to improve model robustness
+    """
+    from scipy.ndimage import rotate, zoom, shift
+    import random
+    
+    X_augmented = []
+    y_augmented = []
+    
+    for i in range(len(X)):
+        # Add original data
+        X_augmented.append(X[i])
+        y_augmented.append(y[i])
+        
+        # Create augmented versions
+        for _ in range(augmentation_factor - 1):
+            img = X[i].reshape(20, 20).T
+            
+            # Apply augmentation while maintaining 20x20 shape
+            img_aug = img.copy()
+            
+            # Random rotation (-10 to 10 degrees)
+            angle = random.uniform(-10, 10)
+            img_aug = rotate(img_aug, angle, reshape=False, mode='nearest')
+            
+            # Random shift (small shifts to avoid edge issues)
+            shift_x = random.uniform(-1, 1)
+            shift_y = random.uniform(-1, 1)
+            img_aug = shift(img_aug, (shift_y, shift_x), mode='nearest')
+            
+            # Add noise
+            noise = np.random.normal(0, 0.02, img_aug.shape)
+            img_aug = np.clip(img_aug + noise, 0, 1)
+            
+            # Ensure the image stays 20x20 and flatten
+            img_flat = img_aug.T.flatten()
+            
+            X_augmented.append(img_flat)
+            y_augmented.append(y[i])
+    
+    return np.array(X_augmented), np.array(y_augmented)
+
 
 def hide_defaults(fig):
     fig.canvas.toolbar_visible = False

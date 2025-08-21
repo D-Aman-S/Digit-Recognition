@@ -7,3 +7,4 @@ ipython
 jupyter
 scikit-learn
 pillow
+seaborn
