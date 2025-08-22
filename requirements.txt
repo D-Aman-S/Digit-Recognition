@@ -8,3 +8,5 @@ jupyter
 scikit-learn
 pillow
 seaborn
+streamlit
+streamlit-drawable-canvas
